@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "revision": "catalog-v1",
+  "profile": "library",
+  "plugins": [
+    "catalog-context",
+    "catalog"
+  ],
+  "tree_limits": {
+    "steps": 4,
+    "tool_calls": 2
+  },
+  "access": {
+    "allow": [
+      "lookup_catalog"
+    ]
+  }
+}

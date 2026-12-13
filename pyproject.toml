@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arcloom-library"
+version = "0.1.0"
+requires-python = ">=3.9"
+description = "Installable ArcLoom library profile with a read-only catalog and packaged Skill"
+readme = "README.md"
+dependencies = ["arcloom>=0.1.6,<0.2","arcloom-skills>=0.1,<0.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.entry-points."arcloom.profiles"]
+library = "arcloom_library:library"
+library-guided = "arcloom_library:guided"
+catalog-reader = "arcloom_library:reader"
+
+[project.entry-points."arcloom.plugins"]
+catalog = "arcloom_library:catalog"
+catalog-updated = "arcloom_library:updated"
+catalog-context = "arcloom_library:consumer"
+catalog-skill = "arcloom_library:skill"
+
+[tool.setuptools.package-data]
+arcloom_library = ["skills/*/SKILL.md"]
