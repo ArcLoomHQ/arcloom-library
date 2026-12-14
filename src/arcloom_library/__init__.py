@@ -57,7 +57,7 @@ class Reader:
 
 
 def make_reader(handler, version):
-    tool = Tool(ToolSpec("lookup", "只读馆藏查询", FIELDS), version, handler)
+    tool = Tool(ToolSpec("lookup", "只读馆藏查询", FIELDS), version, handler, effect="read", parallel_safe=True)
     return Profile("catalog-reader@" + version, Reader(), (tool,), access=ToolAccess(allow=["lookup"]))
 
 
@@ -132,3 +132,34 @@ def library():
 def guided():
     return replace(library(), name="library-guided@1", plugins=(consumer, catalog, skill),
                    access=ToolAccess(allow=["lookup_catalog", SKILL]), tree_limits=TreeLimits(5, 3))
+
+
+class Review:
+    """Require two read-only lookups to agree on both status and evidence."""
+
+    name = "library-review@1"
+
+    def __init__(self, second):
+        self.second = second
+
+    def step(self, session, stage):
+        if not query(session.task.request)["branch"]:
+            return Reply("请指定取书分馆。", "needs_input")
+        results = session.delegate_many([
+            (reader(), Task("first", session.task.request)),
+            (self.second, Task("review", session.task.request)),
+        ], workers=2)
+        if any(item.status != "completed" for item in results):
+            return Reply("review_incomplete", "failed")
+        records = [_project(item) for item in results]
+        if records[0] != records[1]:
+            return Reply("馆藏证据冲突，请人工复核。", "needs_input")
+        match = records[0]
+        if not match["found"]:
+            return Reply("没有该书的馆藏记录。")
+        return Reply(f"{match['status']} [{match['id']}]")
+
+
+def reviewed(second=None):
+    return Profile("library-review@1", strategy=Review(second or reader()),
+                   tree_limits=TreeLimits(4, 2), access=ToolAccess(allow=[]))

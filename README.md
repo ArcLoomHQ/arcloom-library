@@ -2,7 +2,7 @@
 
 把馆藏查询、证据投影和包内 Skill 交付为可独立安装的场景，演示只读子任务与总预算。
 
-**Python 3.9+** · [版本 0.1.0](pyproject.toml) · [源码](src/) · [ArcLoom 内核](https://github.com/ArcLoomHQ/arcloom) · [Apache-2.0](LICENSE)
+**Python 3.9+** · [版本 0.1.1](pyproject.toml) · [源码](src/) · [ArcLoom 内核](https://github.com/ArcLoomHQ/arcloom) · [Apache-2.0](LICENSE)
 
 ## 安装
 
@@ -35,6 +35,10 @@ print(result.answer, result.tree_steps, result.tree_tool_calls)
 ```
 
 ## 使用说明
+
+### 两份独立只读证据
+
+通过 `library-review` 或 `reviewed(second)` 同时查询两个显式只读的 Profile，并按输入顺序收集结果。证据相同才交付，有冲突时返回 needs_input 交给人处理。共享额度不足返回 review_incomplete。示例用的是确定性读者，不能据此推断多模型质量。
 
 安装后从仓库外用 `python -m arcloom_cli "东馆《海底两万里》" --profile library-guided` 验证打包的 Skill 与查询顺序。另需安装 CLI。模型与馆藏是确定性示例。加载 Skill 和发出查询都有独立工具记录，示例不证明语言模型会遵循所有步骤。
 
